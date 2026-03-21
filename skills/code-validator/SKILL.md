@@ -33,8 +33,10 @@ Use `sessions_spawn` with `runtime: "acp"` to delegate to Claude Code:
 ```javascript
 sessions_spawn({
   runtime: "acp",
-  agentId: "claude-code", // or appropriate ACP harness ID
   task: `<coding-task>
+## Repository
+/path/to/repo
+
 ## Requirement
 {clear description of what to implement}
 
@@ -42,20 +44,11 @@ sessions_spawn({
 - [ ] Criterion 1
 - [ ] Criterion 2
 - [ ] Criterion 3
-
-## Files to Modify
-- file1.py
-- file2.py
-
-## Constraints
-- Maximum 500 lines of code
-- Follow existing code style
-- Add tests if applicable
-</coding-task>`,
-  cwd: "/path/to/repo",
-  mode: "run" // one-shot execution
+</coding-task>`
 })
 ```
+
+Note: ACP handles the execution mode, file selection, and implementation details autonomously.
 
 ### Step 3: Validate Implementation
 
@@ -103,24 +96,27 @@ User: "Add a function to calculate Fibonacci numbers in src/math.py"
 
 Agent reads this skill, then:
 
-1. Analyzes requirement:
-   - Add function to src/math.py
-   - Function name: fibonacci (implied)
-   - Should handle edge cases (n=0, negative, etc.)
-
-2. Spawns Claude Code:
+1. Spawns Claude Code:
    sessions_spawn({
      runtime: "acp",
-     task: "Add fibonacci(n) function to src/math.py. Include docstring, handle edge cases (n<0, n=0, n=1). Add unit tests.",
-     cwd: project_path
+     task: `## Repository
+/path/to/repo
+
+## Requirement
+Add fibonacci(n) function to src/math.py
+
+## Acceptance Criteria
+- [ ] Function handles edge cases (n<0, n=0, n=1)
+- [ ] Includes docstring
+- [ ] Has unit tests`
    })
 
-3. Validates:
-   - Checks src/math.py for fibonacci function
+2. Validates:
+   - Checks implementation exists
    - Runs tests
-   - Reviews implementation
+   - Reviews code quality
 
-4. Reports:
+3. Reports:
    "Added fibonacci(n) to src/math.py. Tests pass. Ready for review."
 ```
 
@@ -130,20 +126,13 @@ When validating, check:
 
 - [ ] Files mentioned were actually modified
 - [ ] No unintended side effects in other files
-- [ ] Tests pass (if tests exist)
+- [ ] Tests pass
+- [ ] New functionality has test coverage (if no existing tests, new tests added)
 - [ ] Code follows project conventions
 - [ ] Line count within limits (<500 lines)
 - [ ] No hardcoded secrets or sensitive data
 - [ ] Edge cases handled
 - [ ] Error handling present where needed
-
-## Configuration
-
-Set these in the task context:
-- `max_lines`: Maximum lines of code allowed (default: 500)
-- `target_lines`: Target lines for clean PRs (default: 100)
-- `test_command`: Command to run tests
-- `lint_command`: Command to run linter
 
 ## Notes
 
@@ -151,3 +140,4 @@ Set these in the task context:
 - It only delegates and validates
 - If requirements are unclear, ask for clarification before delegating
 - Always validate in a clean working directory
+- All implementation details (files to modify, execution mode, etc.) are handled by ACP
