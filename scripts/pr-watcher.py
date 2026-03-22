@@ -107,12 +107,48 @@ def init_state():
     print(f"State saved to: {STATE_FILE}")
 
 def check_for_new_comments():
-    """Check for new comments on tracked PRs."""
+    """Check for new comments on tracked PRs. Auto-discovers new PRs and cleans up closed ones."""
     state = load_state()
     
-    if not state["prs"]:
-        print("No PRs being tracked. Run 'init' first.")
+    # Get current open PRs
+    result = subprocess.run(
+        ["gh", "pr", "list", "--state", "open", "--json", "number,title,url,author"],
+        capture_output=True,
+        text=True
+    )
+    
+    if result.returncode != 0:
+        print(f"Error listing PRs: {result.stderr}")
         return
+    
+    open_prs = json.loads(result.stdout)
+    open_pr_numbers = {str(pr["number"]) for pr in open_prs}
+    
+    # Clean up closed PRs from state
+    tracked_prs = set(state.get("prs", {}).keys())
+    closed_prs = tracked_prs - open_pr_numbers
+    for closed_pr in closed_prs:
+        del state["prs"][closed_pr]
+        print(f"Removed closed PR #{closed_pr} from tracking")
+    
+    # Add new PRs that aren't being tracked
+    new_prs_added = []
+    for pr in open_prs:
+        pr_num = str(pr["number"])
+        if pr_num not in state["prs"]:
+            print(f"Tracking new PR #{pr_num}: {pr['title']}")
+            review_comments = get_pr_comments(pr_num)
+            issue_comments = get_issue_comments(pr_num)
+            state["prs"][pr_num] = {
+                "title": pr["title"],
+                "url": pr["url"],
+                "author": pr.get("author", {}).get("login", "unknown"),
+                "last_review_comment_id": max([c["id"] for c in review_comments]) if review_comments else 0,
+                "last_issue_comment_id": max([c["id"] for c in issue_comments]) if issue_comments else 0,
+                "review_comment_count": len(review_comments),
+                "issue_comment_count": len(issue_comments),
+            }
+            new_prs_added.append(pr_num)
     
     print(f"Checking for new comments (last check: {state.get('last_check', 'never')})...\n")
     
