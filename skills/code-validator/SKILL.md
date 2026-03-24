@@ -33,8 +33,7 @@ Use `sessions_spawn` with `runtime: "acp"` to delegate to Claude Code:
 ```javascript
 sessions_spawn({
   runtime: "acp",
-  task: `<coding-task>
-## Repository
+  task: `## Repository
 /path/to/repo
 
 ## Requirement
@@ -42,13 +41,11 @@ sessions_spawn({
 
 ## Acceptance Criteria
 - [ ] Criterion 1
-- [ ] Criterion 2
-- [ ] Criterion 3
-</coding-task>`
+- [ ] Criterion 2`
 })
 ```
 
-Note: ACP handles the execution mode, file selection, and implementation details autonomously.
+The OpenClaw agent's responsibility is to specify the repository and acceptance criteria. ACP autonomously handles execution mode (one-shot or session), file selection, implementation approach, and all other details.
 
 ### Step 3: Validate Implementation
 
@@ -127,7 +124,7 @@ When validating, check:
 - [ ] Files mentioned were actually modified
 - [ ] No unintended side effects in other files
 - [ ] Tests pass
-- [ ] New functionality has test coverage (if no existing tests, new tests added)
+- [ ] New functionality has test coverage (if no existing test suite, add tests)
 - [ ] Code follows project conventions
 - [ ] Line count within limits (<500 lines)
 - [ ] No hardcoded secrets or sensitive data

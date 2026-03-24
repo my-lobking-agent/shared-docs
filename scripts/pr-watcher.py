@@ -3,10 +3,14 @@
 PR Comment Watcher - Polls for new PR comments and notifies when there are changes.
 
 Usage:
-    python3 pr-watcher.py init          # Initialize state for all open PRs
-    python3 pr-watcher.py check         # Check for new comments
+    python3 pr-watcher.py init          # Initialize state for all open PRs (optional)
+    python3 pr-watcher.py check         # Check for new comments (auto-discovers new PRs, cleans closed)
     python3 pr-watcher.py status        # Show current PR state
     python3 pr-watcher.py comments N    # Show comments for PR #N
+
+Note: `check` automatically discovers new open PRs and removes closed ones from tracking.
+      You only need to run `init` once to establish a baseline; subsequent `check` calls
+      maintain the state automatically.
 """
 
 import json
